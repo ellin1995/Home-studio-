@@ -1,4 +1,5 @@
 import concurrent.futures
+import logging
 import os
 import re
 import shutil
@@ -24,13 +25,15 @@ from yt_dlp.utils import DownloadError
 # إعداد تطبيق Flask وتفعيل CORS بالكامل لدعم المتصفحات وتطبيقات AppCreator24
 # ==============================================================================
 app = Flask(__name__)
+logging.basicConfig(level=logging.INFO)
+
 CORS(
     app,
     resources={r"/*": {"origins": "*"}},
     expose_headers=["Content-Disposition", "X-Filename"],
 )
 
-# المجلد المؤقت للتحميلات (متوافق مع Docker على Render ومع ويندوز عند الاختبار المحلي)
+# المجلد المؤقت للتحميلات (يعمل في /tmp/downloads داخل الحاوية)
 DEFAULT_DOWNLOAD_DIR = (
     "/tmp/downloads"
     if os.name != "nt"
@@ -66,7 +69,6 @@ def normalize_quality(fmt: str, raw_quality: Optional[str]) -> str:
     if fmt == "mp4":
         q = q.rstrip("p")
         return q if q in VALID_MP4_QUALITIES else "best"
-    # mp3
     if q in {"320", "192", "128"}:
         q = f"{q}k"
     return q if q in VALID_MP3_QUALITIES else "best"
@@ -84,7 +86,7 @@ def is_valid_http_url(url: str) -> bool:
 def build_ydl_options(
     req_dir: str, fmt: str, quality: str, deadline: float
 ) -> Dict[str, Any]:
-    """بناء إعدادات yt-dlp المناسبة للصيغة والجودة المطلوبة."""
+    """بناء إعدادات المعالجة المناسبة للصيغة والجودة المطلوبة."""
 
     def progress_hook(status: Dict[str, Any]) -> None:
         if time.monotonic() > deadline:
@@ -132,7 +134,6 @@ def build_ydl_options(
             }
         )
     else:
-        # MP4: تفضيل H.264 + AAC للتوافق التام مع أندرويد و iOS والويب، مع بدائل مرنة
         if quality == "best":
             format_selector = (
                 "bestvideo[ext=mp4][vcodec^=avc1]+bestaudio[ext=m4a]/"
@@ -177,7 +178,6 @@ def find_output_file(req_dir: str, expected_ext: str) -> Optional[str]:
     if not files:
         return None
 
-    # تفضيل الملف ذي الامتداد المطلوب (.mp4 أو .mp3)
     matching = [f for f in files if f.lower().endswith(f".{expected_ext}")]
     target_list = matching if matching else files
     return max(target_list, key=os.path.getsize)
@@ -186,7 +186,7 @@ def find_output_file(req_dir: str, expected_ext: str) -> Optional[str]:
 def execute_download(
     url: str, fmt: str, quality: str, req_dir: str, deadline: float
 ) -> Tuple[str, str]:
-    """تنفيذ التحميل عبر yt-dlp وإرجاع (مسار_الملف, اسم_الملف_للتحميل)."""
+    """تنفيذ التحميل وإرجاع (مسار_الملف, اسم_الملف_للتحميل)."""
     ydl_opts = build_ydl_options(req_dir, fmt, quality, deadline)
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(url, download=True)
@@ -205,6 +205,22 @@ def execute_download(
     return output_path, download_filename
 
 
+def map_platform_error(err_text: str) -> str:
+    """تحويل رسائل الخطأ القادمة من المنصات إلى رسائل عربية واضحة دون تفاصيل تقنية."""
+    lower = (err_text or "").lower()
+    if "private" in lower or "login" in lower or "sign in" in lower or "cookies" in lower:
+        return "هذا المحتوى خاص أو يتطلب تسجيل الدخول في المنصة، ولا يمكن تنزيله."
+    if "unsupported url" in lower:
+        return "الرابط المدخل غير مدعوم أو لا يشير إلى مقطع فيديو مباشر."
+    if "video unavailable" in lower or "not available" in lower or "removed" in lower:
+        return "هذا الفيديو غير متاح حالياً أو تم حذفه من المنصة."
+    if "geo" in lower or "country" in lower:
+        return "هذا الفيديو مقيد جغرافياً ولا يمكن الوصول إليه عبر الخادم حالياً."
+    if "age" in lower:
+        return "هذا الفيديو مقيد بالعمر في المنصة المصدر ولا يمكن تنزيله."
+    return "تعذر تنزيل الفيديو من المنصة حالياً. يرجى التأكد من الرابط والمحاولة لاحقاً."
+
+
 @app.route("/", methods=["GET"])
 def index():
     """عرض الواجهة الأمامية الرئيسية للتطبيق."""
@@ -213,11 +229,11 @@ def index():
 
 @app.route("/health", methods=["GET"])
 def health():
-    """مسار فحص حالة الخادم لـ Render."""
+    """مسار فحص جاهزية وإيقاظ الخادم."""
     return jsonify(
         {
             "status": "ok",
-            "service": "home-studio-backend",
+            "service": "home-studio-api",
             "timeout_seconds": DOWNLOAD_TIMEOUT,
         }
     ), 200
@@ -225,7 +241,7 @@ def health():
 
 @app.route("/info", methods=["POST"])
 def media_info():
-    """جلب معلومات سريعة عن الفيديو (العنوان والصورة المصغرة) اختيارياً."""
+    """جلب معلومات مختصرة عن الفيديو (العنوان والصورة المصغرة) للمعاينة."""
     data = request.get_json(silent=True) or {}
     url = str(data.get("url") or "").strip()
 
@@ -251,19 +267,20 @@ def media_info():
 
         return jsonify(
             {
-                "title": info.get("title") or "فيديو بدون عنوان",
+                "title": info.get("title") or "فيديو جاهز للتنزيل",
                 "thumbnail": info.get("thumbnail"),
                 "duration": info.get("duration"),
                 "uploader": info.get("uploader") or info.get("channel"),
-                "extractor": info.get("extractor_key"),
             }
         ), 200
     except concurrent.futures.TimeoutError:
-        return jsonify({"error": "انتهت مهلة جلب بيانات الفيديو."}), 504
+        return jsonify({"error": "استغرق جلب بيانات الفيديو وقتاً طويلاً."}), 504
     except DownloadError as exc:
-        return jsonify({"error": f"تعذر قراءة معلومات الرابط: {str(exc)}"}), 422
+        app.logger.warning("Metadata lookup failed: %s", exc)
+        return jsonify({"error": map_platform_error(str(exc))}), 422
     except Exception as exc:
-        return jsonify({"error": f"حدث خطأ غير متوقع: {str(exc)}"}), 500
+        app.logger.exception("Unexpected error in /info: %s", exc)
+        return jsonify({"error": "تعذر قراءة بيانات الفيديو حالياً من الخادم."}), 500
 
 
 @app.route("/download", methods=["POST", "GET"])
@@ -276,7 +293,6 @@ def download_media():
       "format": "mp4" | "mp3",
       "quality": "best" | "1080" | "720" | "480" | "360" | "320k" | "192k" | "128k"
     }
-    كما تدعم طلبات GET عبر معاملات الاستعلام كبديل مباشر لمدير التحميلات في WebView.
     """
     if request.method == "POST":
         data = request.get_json(silent=True) or {}
@@ -299,7 +315,7 @@ def download_media():
 
     if fmt not in {"mp4", "mp3"}:
         return (
-            jsonify({"error": "الصيغة غير مدعومة. اختر mp4 أو mp3 فقط."}),
+            jsonify({"error": "الصيغة المطلوبة غير مدعومة. اختر mp4 أو mp3 فقط."}),
             400,
         )
 
@@ -319,7 +335,7 @@ def download_media():
 
         @after_this_request
         def cleanup_after_response(response):
-            # حذف المجلد المؤقت بالكامل فور انتهاء إرسال الملف للمستخدم
+            # حذف المجلد المؤقت تلقائياً بعد إتمام إرسال الملف
             response.call_on_close(
                 lambda: shutil.rmtree(req_dir, ignore_errors=True)
             )
@@ -353,29 +369,22 @@ def download_media():
         return (
             jsonify(
                 {
-                    "error": "انتهت مهلة التجهيز عبر الخادم. يرجى المحاولة بجودة أقل أو التحقق من سرعة الرابط."
+                    "error": "انتهت مهلة التجهيز عبر الخادم. يرجى المحاولة بجودة أقل أو إعادة المحاولة بعد قليل."
                 }
             ),
             504,
         )
     except DownloadError as exc:
         shutil.rmtree(req_dir, ignore_errors=True)
-        err_text = str(exc)
-        friendly = "تعذر تحميل الفيديو من المنصة."
-        if "Private" in err_text or "login" in err_text.lower() or "Sign in" in err_text:
-            friendly = "هذا الفيديو خاص أو يتطلب تسجيل الدخول في المنصة، ولا يمكن تحميله."
-        elif "Unsupported URL" in err_text:
-            friendly = "الرابط المدخل غير مدعوم أو لا يشير إلى فيديو مباشر."
-        elif "Video unavailable" in err_text:
-            friendly = "الفيديو غير متاح أو تم حذفه من المنصة."
-        return jsonify({"error": friendly, "details": err_text}), 422
+        app.logger.warning("Platform download error: %s", exc)
+        return jsonify({"error": map_platform_error(str(exc))}), 422
     except Exception as exc:
         shutil.rmtree(req_dir, ignore_errors=True)
+        app.logger.exception("Server processing error: %s", exc)
         return (
             jsonify(
                 {
-                    "error": "حدث خطأ أثناء تجهيز الملف على الخادم.",
-                    "details": str(exc),
+                    "error": "حدث خطأ غير متوقع أثناء تجهيز الملف عبر الخادم. يرجى المحاولة مرة أخرى."
                 }
             ),
             500,
