@@ -1,84 +1,387 @@
+import concurrent.futures
 import os
-import uuid
-import glob
+import re
 import shutil
-import subprocess
-from flask import Flask, render_template, request, jsonify, send_file, after_this_request
+import tempfile
+import time
+import urllib.parse
+import uuid
+from typing import Any, Dict, Optional, Tuple
 
+from flask import (
+    Flask,
+    after_this_request,
+    jsonify,
+    render_template,
+    request,
+    send_file,
+)
+from flask_cors import CORS
+import yt_dlp
+from yt_dlp.utils import DownloadError
+
+# ==============================================================================
+# إعداد تطبيق Flask وتفعيل CORS بالكامل لدعم المتصفحات وتطبيقات AppCreator24
+# ==============================================================================
 app = Flask(__name__)
+CORS(
+    app,
+    resources={r"/*": {"origins": "*"}},
+    expose_headers=["Content-Disposition", "X-Filename"],
+)
 
-BASE_TMP = "/tmp/downloads"
-os.makedirs(BASE_TMP, exist_ok=True)
+# المجلد المؤقت للتحميلات (متوافق مع Docker على Render ومع ويندوز عند الاختبار المحلي)
+DEFAULT_DOWNLOAD_DIR = (
+    "/tmp/downloads"
+    if os.name != "nt"
+    else os.path.join(tempfile.gettempdir(), "downloads")
+)
+DOWNLOAD_DIR = os.environ.get("DOWNLOAD_DIR", DEFAULT_DOWNLOAD_DIR)
+os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+
+# مهلة التحميل القصوى بالثواني
+DOWNLOAD_TIMEOUT = int(os.environ.get("DOWNLOAD_TIMEOUT", "180"))
+
+# الجودات المدعومة
+VALID_MP4_QUALITIES = {"best", "1080", "720", "480", "360"}
+VALID_MP3_QUALITIES = {"best", "320k", "192k", "128k"}
 
 
-@app.after_request
-def add_cors_headers(response):
-    response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
-    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
-    return response
+class DownloadTimeoutError(Exception):
+    """استثناء مخصص عند تجاوز مهلة التحميل المحددة."""
 
 
-@app.route("/")
+def sanitize_filename(name: str, fallback: str = "media") -> str:
+    """تنظيف اسم الملف ليكون آمناً على نظام الملفات وفي ترويسات HTTP."""
+    cleaned = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', "_", (name or "").strip())
+    cleaned = re.sub(r"\s+", " ", cleaned).strip(" .")
+    if not cleaned:
+        cleaned = fallback
+    return cleaned[:100]
+
+
+def normalize_quality(fmt: str, raw_quality: Optional[str]) -> str:
+    """توحيد صيغة الجودة المطلوبة والتحقق من صحتها."""
+    q = str(raw_quality or "best").strip().lower()
+    if fmt == "mp4":
+        q = q.rstrip("p")
+        return q if q in VALID_MP4_QUALITIES else "best"
+    # mp3
+    if q in {"320", "192", "128"}:
+        q = f"{q}k"
+    return q if q in VALID_MP3_QUALITIES else "best"
+
+
+def is_valid_http_url(url: str) -> bool:
+    """التحقق من أن الرابط يبدأ ببروتوكول HTTP أو HTTPS ويحوي نطاقاً صحيحاً."""
+    try:
+        parsed = urllib.parse.urlparse(url)
+        return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
+    except Exception:
+        return False
+
+
+def build_ydl_options(
+    req_dir: str, fmt: str, quality: str, deadline: float
+) -> Dict[str, Any]:
+    """بناء إعدادات yt-dlp المناسبة للصيغة والجودة المطلوبة."""
+
+    def progress_hook(status: Dict[str, Any]) -> None:
+        if time.monotonic() > deadline:
+            raise DownloadTimeoutError("تجاوزت عملية التنزيل الوقت المسموح به.")
+
+    common_opts: Dict[str, Any] = {
+        "outtmpl": os.path.join(req_dir, "%(title).80s [%(id)s].%(ext)s"),
+        "noplaylist": True,
+        "quiet": True,
+        "no_warnings": True,
+        "socket_timeout": 30,
+        "retries": 3,
+        "fragment_retries": 3,
+        "continuedl": True,
+        "nocheckcertificate": True,
+        "geo_bypass": True,
+        "progress_hooks": [progress_hook],
+        "http_headers": {
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/124.0.0.0 Safari/537.36"
+            )
+        },
+    }
+
+    if fmt == "mp3":
+        bitrate_map = {
+            "best": "320",
+            "320k": "320",
+            "192k": "192",
+            "128k": "128",
+        }
+        preferred_bitrate = bitrate_map.get(quality, "192")
+        common_opts.update(
+            {
+                "format": "bestaudio/best",
+                "postprocessors": [
+                    {
+                        "key": "FFmpegExtractAudio",
+                        "preferredcodec": "mp3",
+                        "preferredquality": preferred_bitrate,
+                    }
+                ],
+            }
+        )
+    else:
+        # MP4: تفضيل H.264 + AAC للتوافق التام مع أندرويد و iOS والويب، مع بدائل مرنة
+        if quality == "best":
+            format_selector = (
+                "bestvideo[ext=mp4][vcodec^=avc1]+bestaudio[ext=m4a]/"
+                "bestvideo[ext=mp4]+bestaudio[ext=m4a]/"
+                "bestvideo+bestaudio/"
+                "best[ext=mp4]/best"
+            )
+        else:
+            height = int(quality)
+            format_selector = (
+                f"bestvideo[height<={height}][ext=mp4][vcodec^=avc1]+bestaudio[ext=m4a]/"
+                f"bestvideo[height<={height}][ext=mp4]+bestaudio[ext=m4a]/"
+                f"bestvideo[height<={height}]+bestaudio/"
+                f"best[height<={height}][ext=mp4]/"
+                f"best[height<={height}]/best"
+            )
+
+        common_opts.update(
+            {
+                "format": format_selector,
+                "merge_output_format": "mp4",
+                "postprocessor_args": {
+                    "merger": ["-movflags", "+faststart"]
+                },
+            }
+        )
+
+    return common_opts
+
+
+def find_output_file(req_dir: str, expected_ext: str) -> Optional[str]:
+    """البحث عن الملف النهائي الناتج داخل مجلد الطلب المؤقت."""
+    if not os.path.isdir(req_dir):
+        return None
+
+    files = [
+        os.path.join(req_dir, f)
+        for f in os.listdir(req_dir)
+        if os.path.isfile(os.path.join(req_dir, f))
+        and not f.endswith((".part", ".ytdl", ".temp"))
+    ]
+    if not files:
+        return None
+
+    # تفضيل الملف ذي الامتداد المطلوب (.mp4 أو .mp3)
+    matching = [f for f in files if f.lower().endswith(f".{expected_ext}")]
+    target_list = matching if matching else files
+    return max(target_list, key=os.path.getsize)
+
+
+def execute_download(
+    url: str, fmt: str, quality: str, req_dir: str, deadline: float
+) -> Tuple[str, str]:
+    """تنفيذ التحميل عبر yt-dlp وإرجاع (مسار_الملف, اسم_الملف_للتحميل)."""
+    ydl_opts = build_ydl_options(req_dir, fmt, quality, deadline)
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        info = ydl.extract_info(url, download=True)
+
+    if time.monotonic() > deadline:
+        raise DownloadTimeoutError("تجاوزت عملية المعالجة الوقت المسموح به.")
+
+    output_path = find_output_file(req_dir, fmt)
+    if not output_path or not os.path.exists(output_path):
+        raise RuntimeError("لم يتم العثور على الملف النهائي بعد المعالجة.")
+
+    title = (info or {}).get("title") or "home_studio_media"
+    safe_title = sanitize_filename(title, fallback="home_studio_media")
+    actual_ext = os.path.splitext(output_path)[1].lstrip(".").lower() or fmt
+    download_filename = f"{safe_title}.{actual_ext}"
+    return output_path, download_filename
+
+
+@app.route("/", methods=["GET"])
 def index():
+    """عرض الواجهة الأمامية الرئيسية للتطبيق."""
     return render_template("index.html")
 
 
-@app.route("/download", methods=["POST", "OPTIONS"])
-def download():
-    if request.method == "OPTIONS":
-        return ("", 204)
+@app.route("/health", methods=["GET"])
+def health():
+    """مسار فحص حالة الخادم لـ Render."""
+    return jsonify(
+        {
+            "status": "ok",
+            "service": "home-studio-backend",
+            "timeout_seconds": DOWNLOAD_TIMEOUT,
+        }
+    ), 200
 
+
+@app.route("/info", methods=["POST"])
+def media_info():
+    """جلب معلومات سريعة عن الفيديو (العنوان والصورة المصغرة) اختيارياً."""
     data = request.get_json(silent=True) or {}
-    url = (data.get("url") or "").strip()
+    url = str(data.get("url") or "").strip()
 
-    if not url:
-        return jsonify({"ok": False, "message": "يرجى إدخال رابط صحيح."}), 400
+    if not is_valid_http_url(url):
+        return jsonify({"error": "يرجى إدخال رابط فيديو صحيح يبدأ بـ http أو https."}), 400
 
-    job_id = str(uuid.uuid4())
-    job_dir = os.path.join(BASE_TMP, job_id)
-    os.makedirs(job_dir, exist_ok=True)
-
-    out_tmpl = os.path.join(job_dir, "%(title).80s.%(ext)s")
-    cmd = [
-        "yt-dlp",
-        "-f", "best[ext=mp4]/best",
-        "-o", out_tmpl,
-        "--no-playlist",
-        url
-    ]
+    def _extract_meta() -> Dict[str, Any]:
+        opts = {
+            "quiet": True,
+            "no_warnings": True,
+            "noplaylist": True,
+            "skip_download": True,
+            "socket_timeout": 20,
+            "nocheckcertificate": True,
+        }
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            return ydl.extract_info(url, download=False) or {}
 
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
-        if result.returncode != 0:
-            shutil.rmtree(job_dir, ignore_errors=True)
-            return jsonify({
-                "ok": False,
-                "message": f"تعذر التحميل من المنصة:\n{result.stderr[-350:]}"
-            }), 400
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(_extract_meta)
+            info = future.result(timeout=30)
 
-        files = [f for f in glob.glob(os.path.join(job_dir, "*")) if os.path.isfile(f)]
-        if not files:
-            shutil.rmtree(job_dir, ignore_errors=True)
-            return jsonify({"ok": False, "message": "لم يتم العثور على ملف الفيديو بعد التحميل."}), 500
+        return jsonify(
+            {
+                "title": info.get("title") or "فيديو بدون عنوان",
+                "thumbnail": info.get("thumbnail"),
+                "duration": info.get("duration"),
+                "uploader": info.get("uploader") or info.get("channel"),
+                "extractor": info.get("extractor_key"),
+            }
+        ), 200
+    except concurrent.futures.TimeoutError:
+        return jsonify({"error": "انتهت مهلة جلب بيانات الفيديو."}), 504
+    except DownloadError as exc:
+        return jsonify({"error": f"تعذر قراءة معلومات الرابط: {str(exc)}"}), 422
+    except Exception as exc:
+        return jsonify({"error": f"حدث خطأ غير متوقع: {str(exc)}"}), 500
 
-        target_file = files[0]
+
+@app.route("/download", methods=["POST", "GET"])
+def download_media():
+    """
+    نقطة النهاية الرئيسية لتحميل الفيديو (MP4) أو الصوت (MP3).
+    تستقبل JSON عبر POST:
+    {
+      "url": "...",
+      "format": "mp4" | "mp3",
+      "quality": "best" | "1080" | "720" | "480" | "360" | "320k" | "192k" | "128k"
+    }
+    كما تدعم طلبات GET عبر معاملات الاستعلام كبديل مباشر لمدير التحميلات في WebView.
+    """
+    if request.method == "POST":
+        data = request.get_json(silent=True) or {}
+    else:
+        data = request.args
+
+    url = str(data.get("url") or "").strip()
+    fmt = str(data.get("format") or "mp4").strip().lower()
+    raw_quality = data.get("quality")
+
+    if not url or not is_valid_http_url(url):
+        return (
+            jsonify(
+                {
+                    "error": "الرابط غير صالح. يرجى التأكد من لصق رابط فيديو صحيح من TikTok أو Facebook أو YouTube."
+                }
+            ),
+            400,
+        )
+
+    if fmt not in {"mp4", "mp3"}:
+        return (
+            jsonify({"error": "الصيغة غير مدعومة. اختر mp4 أو mp3 فقط."}),
+            400,
+        )
+
+    quality = normalize_quality(fmt, raw_quality)
+
+    req_id = uuid.uuid4().hex
+    req_dir = os.path.join(DOWNLOAD_DIR, req_id)
+    os.makedirs(req_dir, exist_ok=True)
+
+    cleanup_scheduled = False
+
+    def schedule_cleanup() -> None:
+        nonlocal cleanup_scheduled
+        if cleanup_scheduled:
+            return
+        cleanup_scheduled = True
 
         @after_this_request
-        def cleanup(response):
-            shutil.rmtree(job_dir, ignore_errors=True)
+        def cleanup_after_response(response):
+            # حذف المجلد المؤقت بالكامل فور انتهاء إرسال الملف للمستخدم
+            response.call_on_close(
+                lambda: shutil.rmtree(req_dir, ignore_errors=True)
+            )
             return response
 
-        return send_file(target_file, as_attachment=True)
+    deadline = time.monotonic() + DOWNLOAD_TIMEOUT
 
-    except subprocess.TimeoutExpired:
-        shutil.rmtree(job_dir, ignore_errors=True)
-        return jsonify({"ok": False, "message": "انتهت مهلة التحميل، جرّب مقطعاً أقصر."}), 504
-    except Exception as e:
-        shutil.rmtree(job_dir, ignore_errors=True)
-        return jsonify({"ok": False, "message": f"خطأ في الخادم: {str(e)}"}), 500
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(
+                execute_download, url, fmt, quality, req_dir, deadline
+            )
+            output_path, download_filename = future.result(timeout=DOWNLOAD_TIMEOUT)
+
+        schedule_cleanup()
+
+        mimetype = "audio/mpeg" if fmt == "mp3" else "video/mp4"
+        response = send_file(
+            output_path,
+            as_attachment=True,
+            download_name=download_filename,
+            mimetype=mimetype,
+            conditional=False,
+        )
+        response.headers["X-Filename"] = urllib.parse.quote(download_filename)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    except (concurrent.futures.TimeoutError, DownloadTimeoutError):
+        shutil.rmtree(req_dir, ignore_errors=True)
+        return (
+            jsonify(
+                {
+                    "error": "انتهت مهلة التجهيز عبر الخادم. يرجى المحاولة بجودة أقل أو التحقق من سرعة الرابط."
+                }
+            ),
+            504,
+        )
+    except DownloadError as exc:
+        shutil.rmtree(req_dir, ignore_errors=True)
+        err_text = str(exc)
+        friendly = "تعذر تحميل الفيديو من المنصة."
+        if "Private" in err_text or "login" in err_text.lower() or "Sign in" in err_text:
+            friendly = "هذا الفيديو خاص أو يتطلب تسجيل الدخول في المنصة، ولا يمكن تحميله."
+        elif "Unsupported URL" in err_text:
+            friendly = "الرابط المدخل غير مدعوم أو لا يشير إلى فيديو مباشر."
+        elif "Video unavailable" in err_text:
+            friendly = "الفيديو غير متاح أو تم حذفه من المنصة."
+        return jsonify({"error": friendly, "details": err_text}), 422
+    except Exception as exc:
+        shutil.rmtree(req_dir, ignore_errors=True)
+        return (
+            jsonify(
+                {
+                    "error": "حدث خطأ أثناء تجهيز الملف على الخادم.",
+                    "details": str(exc),
+                }
+            ),
+            500,
+        )
 
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
+    app.run(host="0.0.0.0", port=port, threaded=True)
