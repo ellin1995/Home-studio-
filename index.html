@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>Home Studio | تشغيل وتنزيل الفيديوهات والصوتيات</title>
+
+  <style>
+    :root {
+      --bg-primary: #070b14;
+      --bg-secondary: #0f172a;
+      --bg-card: #131c31;
+      --bg-elevated: #1b2742;
+      --border-color: rgba(148, 163, 184, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-blue: #2563eb;
+      --accent-blue-light: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --accent-amber: #f59e0b;
+      --tiktok-color: #ff0050;
+      --facebook-color: #1877f2;
+      --youtube-color: #ff0000;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --shadow-glow: 0 12px 35px rgba(37, 99, 235, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Cairo", "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #132245 0%, var(--bg-primary) 48%, #04070d 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding-bottom: 110px;
+    }
+
+    /* ================= الشريط العلوي والمنصات ================= */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-text p {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .server-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .server-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    .server-badge.offline {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+
+    .server-badge.offline .server-dot {
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px var(--accent-amber);
+    }
+
+    /* أزرار المنصات الثلاث */
+    .platforms-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .platform-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .platform-btn svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .platform-btn:active {
+      transform: scale(0.97);
+    }
+
+    .platform-btn.active[data-platform="tiktok"] {
+      background: linear-gradient(135deg, rgba(255, 0, 80, 0.22), rgba(0, 242, 234, 0.14));
+      border-color: #ff0050;
+      box-shadow: 0 6px 20px rgba(255, 0, 80, 0.22);
+    }
+
+    .platform-btn.active[data-platform="facebook"] {
+      background: linear-gradient(135deg, rgba(24, 119, 242, 0.28), rgba(59, 130, 246, 0.14));
+      border-color: var(--facebook-color);
+      box-shadow: 0 6px 20px rgba(24, 119, 242, 0.25);
+    }
+
+    .platform-btn.active[data-platform="youtube"] {
+      background: linear-gradient(135deg, rgba(255, 0, 0, 0.26), rgba(239, 68, 68, 0.14));
+      border-color: var(--youtube-color);
+      box-shadow: 0 6px 20px rgba(255, 0, 0, 0.22);
+    }
+
+    /* ================= الحاوية الرئيسية ================= */
+    .container {
+      max-width: 980px;
+      margin: 18px auto 0;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: rgba(19, 28, 49, 0.92);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    /* شريط إدخال ولصق الرابط */
+    .url-bar-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .url-bar-title span {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .detected-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .detected-pill.visible {
+      display: inline-flex;
+    }
+
+    .url-input-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .url-input-wrap {
+      flex: 1 1 260px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .url-input {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 14px 12px 42px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.92rem;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .url-input::placeholder {
+      direction: rtl;
+      text-align: right;
+      color: #64748b;
+    }
+
+    .url-input:focus {
+      border-color: var(--accent-blue-light);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .clear-btn {
+      position: absolute;
+      left: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-secondary);
+      font-size: 15px;
+      cursor: pointer;
+      display: none;
+      place-items: center;
+    }
+
+    .clear-btn.visible {
+      display: grid;
+    }
+
+    .action-btn {
+      min-height: 50px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-blue-light));
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    /* ================= مساحة العرض والتشغيل المدمجة ================= */
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stage-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .stage-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .player-stage {
+      position: relative;
+      width: 100%;
+      min-height: 330px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(160deg, #0b1120 0%, #050811 100%);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .player-iframe {
+      width: 100%;
+      height: 410px;
+      border: none;
+      background: #000;
+      display: none;
+    }
+
+    .player-iframe.active {
+      display: block;
+    }
+
+    .platform-launcher {
+      width: 100%;
+      padding: 26px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .launcher-icon-wrap {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      display: grid;
+      place-items: center;
+    }
+
+    .launcher-icon-wrap svg {
+      width: 34px;
+      height: 34px;
+    }
+
+    .platform-launcher h2 {
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .platform-launcher p {
+      max-width: 520px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .launcher-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .video-preview-meta {
+      width: 100%;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      border-radius: var(--radius-md);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-color);
+    }
+
+    .video-preview-meta.visible {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .meta-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    .meta-thumb {
+      width: 72px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #1e293b;
+      flex-shrink: 0;
+    }
+
+    .meta-text {
+      min-width: 0;
+    }
+
+    .meta-text h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta-text span {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* ================= زر التحميل الأزرق العائم (⬇) ================= */
+    .floating-download-btn {
+      position: fixed;
+      left: 20px;
+      bottom: 22px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 20px;
+      border-radius: 999px;
+      border: 2px solid rgba(147, 197, 253, 0.55);
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0ea5e9 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-glow);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(24px) scale(0.92);
+      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+    }
+
+    .floating-download-btn.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      animation: pulseBlue 2.2s infinite;
+    }
+
+    .floating-download-btn:active {
+      transform: scale(0.95);
+    }
+
+    .floating-arrow {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    @keyframes pulseBlue {
+      0% {
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.65), 0 12px 28px rgba(37, 99, 235, 0.45);
+      }
+      70% {
+        box-shadow: 0 0 0 14px rgba(59, 130, 246, 0), 0 12px 28px rgba(37, 99, 235, 0.45);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0), 0 12px 28px rgba(37, 99, 235, 0.45);
+      }
+    }
+
+    /* ================= لوحة / واجهة التحميل واختيار الجودة ================= */
+    .download-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(3, 6, 14, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .download-modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 640px) {
+      .download-modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .download-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+
+    .sheet-header h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .close-sheet-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .passed-url-box {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .passed-url-box label {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .passed-url-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #93c5fd;
+      font-family: inherit;
+      font-size: 0.85rem;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+    }
+
+    /* تبويبات الصيغة (MP4 / MP3) */
+    .format-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .format-tab {
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .format-tab.active {
+      background: rgba(37, 99, 235, 0.2);
+      border-color: var(--accent-blue-light);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+    }
+
+    /* شبكة اختيار الجودة */
+    .quality-section-title {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .quality-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 480px) {
+      .quality-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .quality-card {
+      min-height: 56px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.18s ease;
+    }
+
+    .quality-card strong {
+      font-size: 0.94rem;
+    }
+
+    .quality-card span {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .quality-card.selected {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(6, 182, 212, 0.16));
+      border-color: var(--accent-blue-light);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    .start-download-btn {
+      width: 100%;
+      min-height: 54px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.4);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .start-download-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .start-download-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .direct-app-btn {
+      width: 100%;
+      min-height: 46px;
+      border-radius: var(--radius-md);
+      border: 1px dashed rgba(96, 165, 250, 0.45);
+      background: rgba(37, 99, 235, 0.1);
+      color: #93c5fd;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* مؤشر الحالة والخطأ */
+    .status-box {
+      display: none;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .status-box.loading {
+      display: flex;
+      background: rgba(37, 99, 235, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #bfdbfe;
+    }
+
+    .status-box.success {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+    }
+
+    .status-box.error {
+      display: flex;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.42);
+      color: #fecaca;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(191, 219, 254, 0.25);
+      border-top-color: #60a5fa;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .webview-fallback-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 6px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #ecfdf5;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 100;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #f8fafc;
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- إشعار سريع عائم -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ================= الشريط العلوي وأزرار المنصات ================= -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">⬇</div>
+          <div class="brand-text">
+            <h1>Home Studio Downloader</h1>
+            <p>مشغل ومنزّل الفيديو والصوتيات عالي الجودة</p>
+          </div>
+        </div>
+        <div id="serverBadge" class="server-badge offline">
+          <span class="server-dot"></span>
+          <span id="serverBadgeText">جاري فحص الخادم...</span>
+        </div>
+      </div>
+
+      <!-- أزرار المنصات التفاعلية الثلاث -->
+      <nav class="platforms-bar" aria-label="اختيار المنصة">
+        <button type="button" class="platform-btn active" data-platform="tiktok" id="btnPlatformTiktok">
+          <!-- أيقونة تيك توك -->
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z"/>
+          </svg>
+          <span>TikTok</span>
+        </button>
+
+        <button type="button" class="platform-btn" data-platform="facebook" id="btnPlatformFacebook">
+          <!-- أيقونة فيسبوك -->
+          <svg viewBox="0 0 24 24" fill="#1877f2" aria-hidden="true">
+            <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.1 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.77-1.63 1.57v1.88h2.78l-.44 2.91h-2.34V22c4.78-.76 8.44-4.92 8.44-9.94z"/>
+          </svg>
+          <span>Facebook</span>
+        </button>
+
+        <button type="button" class="platform-btn" data-platform="youtube" id="btnPlatformYoutube">
+          <!-- أيقونة يوتيوب -->
+          <svg viewBox="0 0 24 24" fill="#ff0000" aria-hidden="true">
+            <path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.81zM9.6 15.6V8.4l6.25 3.6-6.25 3.6z"/>
+          </svg>
+          <span>YouTube</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= المحتوى الرئيسي ================= -->
+  <main class="container">
+
+    <!-- بطاقة إدخال ولصق الرابط -->
+    <section class="card" aria-label="إدخال رابط الفيديو">
+      <div class="url-bar-title">
+        <span>أدخل أو الصق رابط الفيديو للمشاهدة والتحميل</span>
+        <span id="detectedPill" class="detected-pill">✓ تم اكتشاف رابط فيديو</span>
+      </div>
+
+      <div class="url-input-group">
+        <div class="url-input-wrap">
+          <input
+            type="url"
+            id="videoUrlInput"
+            class="url-input"
+            placeholder="الصق رابط TikTok أو Facebook أو YouTube هنا..."
+            autocomplete="off"
+            inputmode="url"
+          />
+          <button type="button" id="clearUrlBtn" class="clear-btn" title="مسح الرابط" aria-label="مسح الرابط">✕</button>
+        </div>
+        <button type="button" id="pasteBtn" class="action-btn">📋 لصق</button>
+        <button type="button" id="openPlayBtn" class="action-btn primary">▶ فتح / تشغيل</button>
+      </div>
+    </section>
+
+    <!-- مساحة التشغيل والعرض المدمجة -->
+    <section class="card" id="playerSection" aria-label="مساحة التشغيل المدمجة">
+      <div class="stage-header">
+        <div class="stage-title">
+          <span id="stagePlatformBadge">🎵</span>
+          <span id="stageTitleText">مساحة العرض والتشغيل المدمجة — TikTok</span>
+        </div>
+        <span id="stageSubText" class="stage-sub">شغّل أي فيديو أو تفاعل هنا لإظهار زر التحميل الأزرق</span>
+      </div>
+
+      <div class="player-stage" id="playerStage">
+        <!-- مشغل الفيديو المدمج عند توفر رابط فيديو -->
+        <iframe
+          id="videoEmbedFrame"
+          class="player-iframe"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+
+        <!-- واجهة المنصة التفاعلية عند عدم تحديد فيديو بعد -->
+        <div id="platformLauncher" class="platform-launcher">
+          <div class="launcher-icon-wrap" id="launcherIcon"></div>
+          <h2 id="launcherHeading">استعراض وتشغيل TikTok</h2>
+          <p id="launcherDesc">
+            يمكنك فتح المنصة لاختيار الفيديو ونسخ رابطه، أو لصق رابط الفيديو في الأعلى لتشغيله مباشرة هنا ثم الضغط على زر التحميل الأزرق العائم (⬇).
+          </p>
+          <div class="launcher-actions">
+            <button type="button" id="openExternalPlatformBtn" class="action-btn primary">
+              🌐 فتح المنصة ونسخ رابط فيديو
+            </button>
+            <button type="button" id="tryAutoPasteBtn" class="action-btn">
+              ⚡ اكتشاف ولصق من الحافظة
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- معاينة بيانات الفيديو (إن وجدت) -->
+      <div id="videoMetaBox" class="video-preview-meta">
+        <div class="meta-info">
+          <img id="metaThumb" class="meta-thumb" alt="صورة الفيديو" src="" />
+          <div class="meta-text">
+            <h3 id="metaTitle">فيديو جاهز للتحميل</h3>
+            <span id="metaChannel">تم التعرف على الرابط</span>
+          </div>
+        </div>
+        <button type="button" id="quickDownloadOpenBtn" class="action-btn primary">
+          ⬇ تحميل الآن
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= زر التحميل الأزرق العائم (⬇) ================= -->
+  <button
+    type="button"
+    id="floatingDownloadBtn"
+    class="floating-download-btn"
+    aria-label="تحميل الفيديو أو الصوت"
+  >
+    <span class="floating-arrow">⬇</span>
+    <span>تحميل الفيديو / الصوت</span>
+  </button>
+
+  <!-- ================= لوحة اختيار الجودة والصيغة والتحميل ================= -->
+  <div id="downloadModalBackdrop" class="download-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="download-sheet">
+      <div class="sheet-header">
+        <h2 id="modalTitle">⬇ تحميل عبر Home Studio</h2>
+        <button type="button" id="closeModalBtn" class="close-sheet-btn" aria-label="إغلاق">✕</button>
+      </div>
+
+      <!-- الرابط الممرر تلقائياً -->
+      <div class="passed-url-box">
+        <label for="modalUrlInput">رابط الفيديو الممرر تلقائياً:</label>
+        <input type="url" id="modalUrlInput" class="passed-url-input" placeholder="https://..." />
+      </div>
+
+      <!-- زر الانتقال المباشر إلى التطبيق الخاص بي (MY_APP_URL) -->
+      <button type="button" id="directMyAppBtn" class="direct-app-btn">
+        🚀 الانتقال المباشر إلى تطبيقي لبدء التحميل فوراً
+      </button>
+
+      <!-- اختيار الصيغة -->
+      <div class="format-tabs" role="tablist">
+        <button type="button" class="format-tab active" data-format="mp4" id="tabMp4">
+          🎬 فيديو MP4
+        </button>
+        <button type="button" class="format-tab" data-format="mp3" id="tabMp3">
+          🎵 صوت MP3
+        </button>
+      </div>
+
+      <!-- قائمة اختيار الجودة -->
+      <div class="quality-section-title" id="qualitySectionTitle">اختر جودة الفيديو (MP4):</div>
+      <div id="qualityGrid" class="quality-grid"></div>
+
+      <!-- مؤشر الحالة / الخطأ / النجاح -->
+      <div id="statusBox" class="status-box" role="status" aria-live="polite"></div>
+
+      <!-- زر بدء التحميل -->
+      <button type="button" id="startDownloadBtn" class="start-download-btn">
+        <span>⬇</span>
+        <span id="startDownloadText">بدء التحميل الآن</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // إعدادات قابلة للتعديل بسهولة
+    // =========================================================================
+    // 1) رابط الخادم الخلفي على Render (بدون شرطة مائلة في النهاية)
+    const BACKEND_URL = "https://home-studio.onrender.com";
+
+    // 2) رابط التطبيق أو الخدمة الخاصة بك للانتقال المباشر وتمرير رابط الفيديو
+    //    يمكنك تغييره لرابط صفحة تطبيقك في AppCreator24 أو رابط موقعك المخصص
+    const MY_APP_URL = "https://home-studio.onrender.com";
+
+    // 3) اجعلها true إذا أردت التحويل التلقائي المباشر إلى MY_APP_URL عند الضغط على ⬇
+    //    واتركها false لفتح لوحة اختيار الجودة المدمجة فوراً مع بقاء زر الانتقال المباشر متاحاً
+    const AUTO_REDIRECT_TO_MY_APP = false;
+
+    // =========================================================================
+    // تعريف المنصات والجودات
+    // =========================================================================
+    const PLATFORMS = {
+      tiktok: {
+        name: "TikTok",
+        emoji: "🎵",
+        openUrl: "https://www.tiktok.com/",
+        desc: "تصفح فيديوهات TikTok أو الصق رابط أي مقطع TikTok لتشغيله ثم تحميله بدون علامة مائية أو بصيغة MP3.",
+        iconSvg: `<svg viewBox="0 0 24 24" fill="#ff0050"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z"/></svg>`
+      },
+      facebook: {
+        name: "Facebook",
+        emoji: "📘",
+        openUrl: "https://m.facebook.com/watch/",
+        desc: "افتح Facebook Watch أو الصق رابط أي فيديو أو ريلز فيسبوك لتشغيله وتحميله بجميع الجودات المتاحة.",
+        iconSvg: `<svg viewBox="0 0 24 24" fill="#1877f2"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.1 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.77-1.63 1.57v1.88h2.78l-.44 2.91h-2.34V22c4.78-.76 8.44-4.92 8.44-9.94z"/></svg>`
+      },
+      youtube: {
+        name: "YouTube",
+        emoji: "▶️",
+        openUrl: "https://m.youtube.com/",
+        desc: "افتح YouTube أو الصق رابط أي فيديو أو Shorts لتشغيله داخل المشغل المدمج ثم تحميله MP4 أو MP3.",
+        iconSvg: `<svg viewBox="0 0 24 24" fill="#ff0000"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.81zM9.6 15.6V8.4l6.25 3.6-6.25 3.6z"/></svg>`
+      }
+    };
+
+    const QUALITY_OPTIONS = {
+      mp4: [
+        { value: "best", label: "Best", sub: "أفضل جودة متاحة" },
+        { value: "1080", label: "1080p", sub: "Full HD" },
+        { value: "720", label: "720p", sub: "HD" },
+        { value: "480", label: "480p", sub: "جودة متوسطة" },
+        { value: "360", label: "360p", sub: "حجم اقتصادي" }
+      ],
+      mp3: [
+        { value: "best", label: "Best Audio", sub: "أفضل جودة صوت" },
+        { value: "320k", label: "320kbps", sub: "جودة فائقة" },
+        { value: "192k", label: "192kbps", sub: "جودة عالية" },
+        { value: "128k", label: "128kbps", sub: "جودة قياسية" }
+      ]
+    };
+
+    // =========================================================================
+    // حالة التطبيق وعناصر DOM
+    // =========================================================================
+    const state = {
+      activePlatform: "tiktok",
+      currentUrl: "",
+      selectedFormat: "mp4",
+      selectedQuality: "best",
+      isDownloading: false,
+      lastClipboardChecked: ""
+    };
+
+    const els = {
+      toast: document.getElementById("toast"),
+      serverBadge: document.getElementById("serverBadge"),
+      serverBadgeText: document.getElementById("serverBadgeText"),
+      platformBtns: document.querySelectorAll(".platform-btn"),
+      videoUrlInput: document.getElementById("videoUrlInput"),
+      clearUrlBtn: document.getElementById("clearUrlBtn"),
+      detectedPill: document.getElementById("detectedPill"),
+      pasteBtn: document.getElementById("pasteBtn"),
+      openPlayBtn: document.getElementById("openPlayBtn"),
+      playerStage: document.getElementById("playerStage"),
+      videoEmbedFrame: document.getElementById("videoEmbedFrame"),
+      platformLauncher: document.getElementById("platformLauncher"),
+      launcherIcon: document.getElementById("launcherIcon"),
+      launcherHeading: document.getElementById("launcherHeading"),
+      launcherDesc: document.getElementById("launcherDesc"),
+      stagePlatformBadge: document.getElementById("stagePlatformBadge"),
+      stageTitleText: document.getElementById("stageTitleText"),
+      stageSubText: document.getElementById("stageSubText"),
+      openExternalPlatformBtn: document.getElementById("openExternalPlatformBtn"),
+      tryAutoPasteBtn: document.getElementById("tryAutoPasteBtn"),
+      videoMetaBox: document.getElementById("videoMetaBox"),
+      metaThumb: document.getElementById("metaThumb"),
+      metaTitle: document.getElementById("metaTitle"),
+      metaChannel: document.getElementById("metaChannel"),
+      quickDownloadOpenBtn: document.getElementById("quickDownloadOpenBtn"),
+      floatingDownloadBtn: document.getElementById("floatingDownloadBtn"),
+      downloadModalBackdrop: document.getElementById("downloadModalBackdrop"),
+      closeModalBtn: document.getElementById("closeModalBtn"),
+      modalUrlInput: document.getElementById("modalUrlInput"),
+      directMyAppBtn: document.getElementById("directMyAppBtn"),
+      formatTabs: document.querySelectorAll(".format-tab"),
+      qualitySectionTitle: document.getElementById("qualitySectionTitle"),
+      qualityGrid: document.getElementById("qualityGrid"),
+      statusBox: document.getElementById("statusBox"),
+      startDownloadBtn: document.getElementById("startDownloadBtn"),
+      startDownloadText: document.getElementById("startDownloadText")
+    };
+
+    // =========================================================================
+    // دوال مساعدة
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600);
+    }
+
+    function extractFirstUrl(text) {
+      if (!text) return "";
+      const match = text.match(/https?:\/\/[^\s"'<>]+/i);
+      return match ? match[0].trim() : "";
+    }
+
+    function detectPlatformFromUrl(url) {
+      const lower = (url || "").toLowerCase();
+      if (lower.includes("tiktok.com")) return "tiktok";
+      if (lower.includes("facebook.com") || lower.includes("fb.watch") || lower.includes("fb.com")) return "facebook";
+      if (lower.includes("youtube.com") || lower.includes("youtu.be")) return "youtube";
+      return null;
+    }
+
+    function isSupportedVideoUrl(url) {
+      return /^https?:\/\/.+/i.test((url || "").trim());
+    }
+
+    function showFloatingDownloadButton() {
+      els.floatingDownloadBtn.classList.add("visible");
+    }
+
+    function extractYouTubeId(url) {
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/,
+        /[?&]v=([A-Za-z0-9_-]{11})/
+      ];
+      for (const regex of patterns) {
+        const m = url.match(regex);
+        if (m && m[1]) return m[1];
+      }
+      return null;
+    }
+
+    function extractTikTokId(url) {
+      const m = url.match(/tiktok\.com\/.*\/video\/(\d+)/i);
+      return m ? m[1] : null;
+    }
+
+    function buildEmbedUrl(url, platform) {
+      if (platform === "youtube") {
+        const ytId = extractYouTubeId(url);
+        if (ytId) {
+          return `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1`;
+        }
+      }
+      if (platform === "tiktok") {
+        const ttId = extractTikTokId(url);
+        if (ttId) {
+          return `https://www.tiktok.com/embed/v2/${ttId}`;
+        }
+      }
+      if (platform === "facebook") {
+        return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=true`;
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // إدارة المنصات والمشغل المدمج
+    // =========================================================================
+    function setActivePlatform(platformKey, resetPlayerIfDifferent = true) {
+      if (!PLATFORMS[platformKey]) return;
+      state.activePlatform = platformKey;
+      const p = PLATFORMS[platformKey];
+
+      els.platformBtns.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.platform === platformKey);
+      });
+
+      els.stagePlatformBadge.textContent = p.emoji;
+      els.stageTitleText.textContent = `مساحة العرض والتشغيل المدمجة — ${p.name}`;
+      els.launcherIcon.innerHTML = p.iconSvg;
+      els.launcherHeading.textContent = `استعراض وتشغيل ${p.name}`;
+      els.launcherDesc.textContent = p.desc;
+
+      if (resetPlayerIfDifferent && !isSupportedVideoUrl(state.currentUrl)) {
+        els.videoEmbedFrame.classList.remove("active");
+        els.videoEmbedFrame.src = "about:blank";
+        els.platformLauncher.style.display = "flex";
+      }
+    }
+
+    async function fetchVideoMetadata(url) {
+      try {
+        const res = await fetch(`${BACKEND_URL}/info`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        if (!res.ok) return;
+        const meta = await res.json();
+        if (meta && meta.title) {
+          els.metaTitle.textContent = meta.title;
+          els.metaChannel.textContent = meta.uploader ? `القناة: ${meta.uploader}` : "جاهز للتحميل";
+          if (meta.thumbnail) {
+            els.metaThumb.src = meta.thumbnail;
+            els.metaThumb.style.display = "block";
+          } else {
+            els.metaThumb.style.display = "none";
+          }
+          els.videoMetaBox.classList.add("visible");
+        }
+      } catch (_) {
+        // تجاهل خطأ المعاينة بصمت مع إبقاء التحميل متاحاً
+      }
+    }
+
+    function loadVideoIntoPlayer(rawUrl) {
+      const cleanUrl = extractFirstUrl(rawUrl) || (rawUrl || "").trim();
+      if (!isSupportedVideoUrl(cleanUrl)) {
+        showToast("يرجى إدخال رابط فيديو صحيح يبدأ بـ http أو https");
+        return;
+      }
+
+      state.currentUrl = cleanUrl;
+      els.videoUrlInput.value = cleanUrl;
+      els.modalUrlInput.value = cleanUrl;
+      els.clearUrlBtn.classList.add("visible");
+      els.detectedPill.classList.add("visible");
+
+      const detected = detectPlatformFromUrl(cleanUrl);
+      if (detected) {
+        setActivePlatform(detected, false);
+      }
+
+      const embedUrl = buildEmbedUrl(cleanUrl, detected || state.activePlatform);
+      if (embedUrl) {
+        els.platformLauncher.style.display = "none";
+        els.videoEmbedFrame.src = embedUrl;
+        els.videoEmbedFrame.classList.add("active");
+        els.stageSubText.textContent = "الفيديو قيد التشغيل — اضغط على الزر الأزرق العائم (⬇) للتحميل";
+      } else {
+        els.videoEmbedFrame.classList.remove("active");
+        els.videoEmbedFrame.src = "about:blank";
+        els.platformLauncher.style.display = "flex";
+        els.launcherHeading.textContent = "تم تجهيز رابط الفيديو بنجاح";
+        els.launcherDesc.textContent = "الرابط جاهز الآن للتحميل بجميع الجودات عبر الخادم. اضغط على زر التحميل الأزرق العائم (⬇) بالأسفل.";
+      }
+
+      // إظهار علامة التحميل الزرقاء فور تشغيل أو اكتشاف الفيديو
+      showFloatingDownloadButton();
+      fetchVideoMetadata(cleanUrl);
+    }
+
+    function handleUrlInputChanged() {
+      const val = els.videoUrlInput.value.trim();
+      els.clearUrlBtn.classList.toggle("visible", val.length > 0);
+      const extracted = extractFirstUrl(val);
+      if (extracted) {
+        state.currentUrl = extracted;
+        els.modalUrlInput.value = extracted;
+        els.detectedPill.classList.add("visible");
+        const detected = detectPlatformFromUrl(extracted);
+        if (detected) setActivePlatform(detected, false);
+        showFloatingDownloadButton();
+      } else {
+        els.detectedPill.classList.remove("visible");
+      }
+    }
+
+    async function pasteFromClipboard(autoPlay = true) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          const url = extractFirstUrl(text);
+          if (url) {
+            els.videoUrlInput.value = url;
+            handleUrlInputChanged();
+            if (autoPlay) loadVideoIntoPlayer(url);
+            showToast("تم لصق رابط الفيديو واكتشافه تلقائياً");
+            return true;
+          }
+          showToast("الحافظة لا تحتوي على رابط فيديو حالياً");
+          return false;
+        }
+      } catch (_) {
+        // في حال منع WebView الوصول للحافظة تلقائياً
+      }
+      els.videoUrlInput.focus();
+      showToast("اضغط مطولاً داخل خانة الرابط واختر لصق");
+      return false;
+    }
+
+    // =========================================================================
+    // لوحة اختيار الجودة والصيغة + إرسال POST إلى /download
+    // =========================================================================
+    function renderQualityOptions() {
+      const list = QUALITY_OPTIONS[state.selectedFormat] || QUALITY_OPTIONS.mp4;
+      els.qualitySectionTitle.textContent =
+        state.selectedFormat === "mp4"
+          ? "اختر جودة الفيديو (MP4):"
+          : "اختر جودة الصوت (MP3):";
+
+      if (!list.some((item) => item.value === state.selectedQuality)) {
+        state.selectedQuality = "best";
+      }
+
+      els.qualityGrid.innerHTML = "";
+      list.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `quality-card${state.selectedQuality === opt.value ? " selected" : ""}`;
+        btn.innerHTML = `<strong>${opt.label}</strong><span>${opt.sub}</span>`;
+        btn.addEventListener("click", () => {
+          state.selectedQuality = opt.value;
+          renderQualityOptions();
+        });
+        els.qualityGrid.appendChild(btn);
+      });
+    }
+
+    function setFormat(fmt) {
+      state.selectedFormat = fmt === "mp3" ? "mp3" : "mp4";
+      els.formatTabs.forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.format === state.selectedFormat);
+      });
+      renderQualityOptions();
+    }
+
+    function setStatus(type, htmlContent) {
+      els.statusBox.className = "status-box";
+      if (!type) {
+        els.statusBox.innerHTML = "";
+        return;
+      }
+      els.statusBox.classList.add(type);
+      els.statusBox.innerHTML = htmlContent;
+    }
+
+    function openDownloadInterface() {
+      const activeUrl =
+        extractFirstUrl(els.videoUrlInput.value) ||
+        state.currentUrl ||
+        extractFirstUrl(els.modalUrlInput.value);
+
+      if (activeUrl) {
+        state.currentUrl = activeUrl;
+        els.modalUrlInput.value = activeUrl;
+      }
+
+      // خيار التحويل المباشر إلى MY_APP_URL إذا فعّله المستخدم
+      if (AUTO_REDIRECT_TO_MY_APP && MY_APP_URL) {
+        redirectToMyApp();
+        return;
+      }
+
+      renderQualityOptions();
+      setStatus(null, "");
+      els.downloadModalBackdrop.classList.add("open");
+    }
+
+    function closeDownloadInterface() {
+      els.downloadModalBackdrop.classList.remove("open");
+    }
+
+    function buildDirectMyAppUrl() {
+      const targetBase = (MY_APP_URL || BACKEND_URL).replace(/\/+$/, "");
+      const videoUrl = (els.modalUrlInput.value || state.currentUrl || "").trim();
+      const params = new URLSearchParams();
+      if (videoUrl) params.set("url", videoUrl);
+      params.set("format", state.selectedFormat);
+      params.set("quality", state.selectedQuality);
+      params.set("autostart", "1");
+      return `${targetBase}/?${params.toString()}`;
+    }
+
+    function redirectToMyApp() {
+      const videoUrl = (els.modalUrlInput.value || state.currentUrl || "").trim();
+      if (!isSupportedVideoUrl(videoUrl)) {
+        showToast("يرجى إدخال رابط فيديو صحيح أولاً");
+        return;
+      }
+      const targetUrl = buildDirectMyAppUrl();
+      window.location.href = targetUrl;
+    }
+
+    function parseFilenameFromResponse(response, fallbackExt) {
+      const xFilename = response.headers.get("X-Filename");
+      if (xFilename) {
+        try {
+          return decodeURIComponent(xFilename);
+        } catch (_) {
+          return xFilename;
+        }
+      }
+
+      const disposition = response.headers.get("Content-Disposition") || "";
+      const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+      if (utf8Match && utf8Match[1]) {
+        try {
+          return decodeURIComponent(utf8Match[1].replace(/['"]/g, ""));
+        } catch (_) {
+          return utf8Match[1];
+        }
+      }
+
+      const asciiMatch = disposition.match(/filename="?([^";]+)"?/i);
+      if (asciiMatch && asciiMatch[1]) {
+        return asciiMatch[1];
+      }
+
+      return `home_studio_${Date.now()}.${fallbackExt}`;
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.style.display = "none";
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(blobUrl);
+      }, 4000);
+    }
+
+    async function startServerDownload() {
+      if (state.isDownloading) return;
+
+      const url = (els.modalUrlInput.value || els.videoUrlInput.value || state.currentUrl).trim();
+      if (!isSupportedVideoUrl(url)) {
+        setStatus("error", "<span>⚠</span><span>يرجى إدخال رابط فيديو صحيح يبدأ بـ http أو https قبل بدء التحميل.</span>");
+        return;
+      }
+
+      state.currentUrl = url;
+      els.videoUrlInput.value = url;
+      state.isDownloading = true;
+      els.startDownloadBtn.disabled = true;
+      els.startDownloadText.textContent = "جاري التجهيز عبر الخادم...";
+
+      let seconds = 0;
+      setStatus(
+        "loading",
+        `<div class="spinner"></div><div><div>جاري التجهيز عبر الخادم... يرجى الانتظار</div><small id="elapsedLabel" style="opacity:0.8;">قد يستغرق تجهيز الجودة المطلوبة بضع ثوانٍ</small></div>`
+      );
+
+      const timer = setInterval(() => {
+        seconds += 1;
+        const lbl = document.getElementById("elapsedLabel");
+        if (lbl) {
+          lbl.textContent = `جاري المعالجة والتحويل (${seconds} ثانية)...`;
+        }
+      }, 1000);
+
+      try {
+        const payload = {
+          url: url,
+          format: state.selectedFormat,
+          quality: state.selectedQuality
+        };
+
+        const response = await fetch(`${BACKEND_URL}/download`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          let errMsg = `فشل التحميل من الخادم (رمز الحالة ${response.status}).`;
+          try {
+            const errJson = await response.json();
+            if (errJson && errJson.error) {
+              errMsg = errJson.error;
+            }
+          } catch (_) {
+            // الاحتفاظ برسالة الحالة الافتراضية
+          }
+          throw new Error(errMsg);
+        }
+
+        const filename = parseFilenameFromResponse(response, state.selectedFormat);
+        const blob = await response.blob();
+
+        if (!blob || blob.size === 0) {
+          throw new Error("استلم التطبيق ملفاً فارغاً من الخادم. يرجى المحاولة مرة أخرى.");
+        }
+
+        triggerBlobDownload(blob, filename);
+
+        const directGetFallback =
+          `${BACKEND_URL}/download?url=${encodeURIComponent(url)}` +
+          `&format=${encodeURIComponent(state.selectedFormat)}` +
+          `&quality=${encodeURIComponent(state.selectedQuality)}`;
+
+        setStatus(
+          "success",
+          `<div>✅ تم تجهيز الملف وبدء التنزيل بنجاح: <strong>${filename}</strong></div>` +
+          `<a class="webview-fallback-link" href="${directGetFallback}" target="_blank" rel="noopener">📥 إذا لم يبدأ التنزيل داخل WebView اضغط هنا للحفظ المباشر</a>`
+        );
+      } catch (err) {
+        const message =
+          err && err.message && err.message !== "Failed to fetch"
+            ? err.message
+            : "تعذر الاتصال بالخادم. تأكد من اتصالك بالإنترنت أو انتظر لحظة ريثما يستيقظ خادم Render ثم أعد المحاولة.";
+        setStatus("error", `<span>❌</span><span>${message}</span>`);
+      } finally {
+        clearInterval(timer);
+        state.isDownloading = false;
+        els.startDownloadBtn.disabled = false;
+        els.startDownloadText.textContent = "بدء التحميل الآن";
+      }
+    }
+
+    // =========================================================================
+    // فحص جاهزية الخادم عند التشغيل
+    // =========================================================================
+    async function checkServerHealth() {
+      try {
+        const res = await fetch(`${BACKEND_URL}/health`, { method: "GET" });
+        if (res.ok) {
+          els.serverBadge.classList.remove("offline");
+          els.serverBadgeText.textContent = "الخادم متصل وجاهز";
+          return;
+        }
+      } catch (_) {}
+      els.serverBadge.classList.add("offline");
+      els.serverBadgeText.textContent = "جاري تنشيط الخادم...";
+    }
+
+    // =========================================================================
+    // ربط الأحداث
+    // =========================================================================
+    els.platformBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setActivePlatform(btn.dataset.platform, true);
+        showFloatingDownloadButton();
+      });
+    });
+
+    els.videoUrlInput.addEventListener("input", handleUrlInputChanged);
+    els.videoUrlInput.addEventListener("paste", () => {
+      setTimeout(() => {
+        handleUrlInputChanged();
+        if (isSupportedVideoUrl(els.videoUrlInput.value)) {
+          loadVideoIntoPlayer(els.videoUrlInput.value);
+        }
+      }, 40);
+    });
+
+    els.clearUrlBtn.addEventListener("click", () => {
+      state.currentUrl = "";
+      els.videoUrlInput.value = "";
+      els.modalUrlInput.value = "";
+      els.clearUrlBtn.classList.remove("visible");
+      els.detectedPill.classList.remove("visible");
+      els.videoMetaBox.classList.remove("visible");
+      els.videoEmbedFrame.classList.remove("active");
+      els.videoEmbedFrame.src = "about:blank";
+      els.platformLauncher.style.display = "flex";
+    });
+
+    els.pasteBtn.addEventListener("click", () => pasteFromClipboard(true));
+    els.tryAutoPasteBtn.addEventListener("click", () => pasteFromClipboard(true));
+    els.openPlayBtn.addEventListener("click", () => loadVideoIntoPlayer(els.videoUrlInput.value));
+
+    els.openExternalPlatformBtn.addEventListener("click", () => {
+      const p = PLATFORMS[state.activePlatform] || PLATFORMS.tiktok;
+      window.open(p.openUrl, "_blank", "noopener");
+      showFloatingDownloadButton();
+    });
+
+    // إظهار علامة التحميل الزرقاء عند أي تفاعل للمستخدم أثناء المشاهدة داخل مساحة العرض
+    ["pointerdown", "touchstart", "click"].forEach((evt) => {
+      els.playerStage.addEventListener(evt, showFloatingDownloadButton, { passive: true });
+    });
+
+    // اكتشاف تلقائي للروابط عند عودة المستخدم للتطبيق بعد النسخ من أي منصة
+    window.addEventListener("focus", async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          const url = extractFirstUrl(text);
+          if (url && url !== state.lastClipboardChecked && detectPlatformFromUrl(url)) {
+            state.lastClipboardChecked = url;
+            if (!els.videoUrlInput.value.trim()) {
+              loadVideoIntoPlayer(url);
+              showToast("تم اكتشاف رابط فيديو من الحافظة تلقائياً");
+            }
+          }
+        }
+      } catch (_) {}
+    });
+
+    els.floatingDownloadBtn.addEventListener("click", openDownloadInterface);
+    els.quickDownloadOpenBtn.addEventListener("click", openDownloadInterface);
+    els.closeModalBtn.addEventListener("click", closeDownloadInterface);
+    els.downloadModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === els.downloadModalBackdrop) closeDownloadInterface();
+    });
+
+    els.formatTabs.forEach((tab) => {
+      tab.addEventListener("click", () => setFormat(tab.dataset.format));
+    });
+
+    els.startDownloadBtn.addEventListener("click", startServerDownload);
+    els.directMyAppBtn.addEventListener("click", redirectToMyApp);
+
+    // =========================================================================
+    // التهيئة الأولية ومعالجة الروابط الممررة عبر URL Query
+    // =========================================================================
+    (function init() {
+      setActivePlatform("tiktok", true);
+      renderQualityOptions();
+      checkServerHealth();
+
+      const params = new URLSearchParams(window.location.search);
+      const passedUrl = params.get("url");
+      const passedFormat = params.get("format");
+      const passedQuality = params.get("quality");
+      const autoStart = params.get("autostart");
+
+      if (passedFormat === "mp3" || passedFormat === "mp4") {
+        setFormat(passedFormat);
+      }
+      if (passedQuality) {
+        state.selectedQuality = passedQuality;
+        renderQualityOptions();
+      }
+      if (passedUrl && isSupportedVideoUrl(passedUrl)) {
+        loadVideoIntoPlayer(passedUrl);
+        openDownloadInterface();
+        if (autoStart === "1") {
+          setTimeout(startServerDownload, 300);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
