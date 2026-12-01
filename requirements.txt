@@ -1,3 +1,4 @@
-flask
-yt-dlp
-gunicorn
+Flask>=3.0.0
+flask-cors>=4.0.0
+yt-dlp>=2024.10.0
+gunicorn>=22.0.0
