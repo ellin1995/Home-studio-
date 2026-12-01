@@ -21,9 +21,6 @@
       --accent-green: #10b981;
       --accent-red: #ef4444;
       --accent-amber: #f59e0b;
-      --tiktok-color: #ff0050;
-      --facebook-color: #1877f2;
-      --youtube-color: #ff0000;
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 10px;
@@ -46,12 +43,12 @@
       padding-bottom: 110px;
     }
 
-    /* ================= الشريط العلوي والمنصات ================= */
+    /* ================= الشريط العلوي وأزرار المنصات ================= */
     .top-header {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(7, 11, 20, 0.88);
+      background: rgba(7, 11, 20, 0.9);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-color);
@@ -136,7 +133,6 @@
       box-shadow: 0 0 8px var(--accent-amber);
     }
 
-    /* أزرار المنصات الثلاث */
     .platforms-bar {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -179,13 +175,13 @@
 
     .platform-btn.active[data-platform="facebook"] {
       background: linear-gradient(135deg, rgba(24, 119, 242, 0.28), rgba(59, 130, 246, 0.14));
-      border-color: var(--facebook-color);
+      border-color: #1877f2;
       box-shadow: 0 6px 20px rgba(24, 119, 242, 0.25);
     }
 
     .platform-btn.active[data-platform="youtube"] {
       background: linear-gradient(135deg, rgba(255, 0, 0, 0.26), rgba(239, 68, 68, 0.14));
-      border-color: var(--youtube-color);
+      border-color: #ff0000;
       box-shadow: 0 6px 20px rgba(255, 0, 0, 0.22);
     }
 
@@ -207,7 +203,6 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
     }
 
-    /* شريط إدخال ولصق الرابط */
     .url-bar-title {
       display: flex;
       align-items: center;
@@ -531,7 +526,7 @@
       }
     }
 
-    /* ================= لوحة / واجهة التحميل واختيار الجودة ================= */
+    /* ================= لوحة اختيار الجودة والصيغة ================= */
     .download-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -626,7 +621,6 @@
       outline: none;
     }
 
-    /* تبويبات الصيغة (MP4 / MP3) */
     .format-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -653,7 +647,6 @@
       box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
     }
 
-    /* شبكة اختيار الجودة */
     .quality-section-title {
       font-size: 0.86rem;
       color: var(--text-secondary);
@@ -749,7 +742,6 @@
       gap: 8px;
     }
 
-    /* مؤشر الحالة والخطأ */
     .status-box {
       display: none;
       padding: 12px 14px;
@@ -851,7 +843,7 @@
         <div class="brand">
           <div class="brand-logo" aria-hidden="true">⬇</div>
           <div class="brand-text">
-            <h1>Home Studio Downloader</h1>
+            <h1 id="appBrandTitle">Home Studio</h1>
             <p>مشغل ومنزّل الفيديو والصوتيات عالي الجودة</p>
           </div>
         </div>
@@ -864,7 +856,6 @@
       <!-- أزرار المنصات التفاعلية الثلاث -->
       <nav class="platforms-bar" aria-label="اختيار المنصة">
         <button type="button" class="platform-btn active" data-platform="tiktok" id="btnPlatformTiktok">
-          <!-- أيقونة تيك توك -->
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z"/>
           </svg>
@@ -872,7 +863,6 @@
         </button>
 
         <button type="button" class="platform-btn" data-platform="facebook" id="btnPlatformFacebook">
-          <!-- أيقونة فيسبوك -->
           <svg viewBox="0 0 24 24" fill="#1877f2" aria-hidden="true">
             <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.1 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.77-1.63 1.57v1.88h2.78l-.44 2.91h-2.34V22c4.78-.76 8.44-4.92 8.44-9.94z"/>
           </svg>
@@ -880,7 +870,6 @@
         </button>
 
         <button type="button" class="platform-btn" data-platform="youtube" id="btnPlatformYoutube">
-          <!-- أيقونة يوتيوب -->
           <svg viewBox="0 0 24 24" fill="#ff0000" aria-hidden="true">
             <path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.81zM9.6 15.6V8.4l6.25 3.6-6.25 3.6z"/>
           </svg>
@@ -928,7 +917,6 @@
       </div>
 
       <div class="player-stage" id="playerStage">
-        <!-- مشغل الفيديو المدمج عند توفر رابط فيديو -->
         <iframe
           id="videoEmbedFrame"
           class="player-iframe"
@@ -937,7 +925,6 @@
           referrerpolicy="strict-origin-when-cross-origin"
         ></iframe>
 
-        <!-- واجهة المنصة التفاعلية عند عدم تحديد فيديو بعد -->
         <div id="platformLauncher" class="platform-launcher">
           <div class="launcher-icon-wrap" id="launcherIcon"></div>
           <h2 id="launcherHeading">استعراض وتشغيل TikTok</h2>
@@ -987,22 +974,19 @@
   <div id="downloadModalBackdrop" class="download-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="download-sheet">
       <div class="sheet-header">
-        <h2 id="modalTitle">⬇ تحميل عبر Home Studio</h2>
+        <h2 id="modalTitle">⬇ تحميل عبر التطبيق</h2>
         <button type="button" id="closeModalBtn" class="close-sheet-btn" aria-label="إغلاق">✕</button>
       </div>
 
-      <!-- الرابط الممرر تلقائياً -->
       <div class="passed-url-box">
         <label for="modalUrlInput">رابط الفيديو الممرر تلقائياً:</label>
         <input type="url" id="modalUrlInput" class="passed-url-input" placeholder="https://..." />
       </div>
 
-      <!-- زر الانتقال المباشر إلى التطبيق الخاص بي (MY_APP_URL) -->
       <button type="button" id="directMyAppBtn" class="direct-app-btn">
         🚀 الانتقال المباشر إلى تطبيقي لبدء التحميل فوراً
       </button>
 
-      <!-- اختيار الصيغة -->
       <div class="format-tabs" role="tablist">
         <button type="button" class="format-tab active" data-format="mp4" id="tabMp4">
           🎬 فيديو MP4
@@ -1012,14 +996,11 @@
         </button>
       </div>
 
-      <!-- قائمة اختيار الجودة -->
       <div class="quality-section-title" id="qualitySectionTitle">اختر جودة الفيديو (MP4):</div>
       <div id="qualityGrid" class="quality-grid"></div>
 
-      <!-- مؤشر الحالة / الخطأ / النجاح -->
       <div id="statusBox" class="status-box" role="status" aria-live="polite"></div>
 
-      <!-- زر بدء التحميل -->
       <button type="button" id="startDownloadBtn" class="start-download-btn">
         <span>⬇</span>
         <span id="startDownloadText">بدء التحميل الآن</span>
@@ -1029,18 +1010,23 @@
 
   <script>
     // =========================================================================
-    // إعدادات قابلة للتعديل بسهولة
+    // إعدادات الخادم وقاعدة البيانات والتطبيق (قابلة للتعديل بسهولة)
     // =========================================================================
-    // 1) رابط الخادم الخلفي على Render (بدون شرطة مائلة في النهاية)
-    const BACKEND_URL = "https://home-studio.onrender.com";
+    const DEFAULT_DOWNLOAD_ENDPOINT = "https://home-studio.onrender.com/download";
 
-    // 2) رابط التطبيق أو الخدمة الخاصة بك للانتقال المباشر وتمرير رابط الفيديو
-    //    يمكنك تغييره لرابط صفحة تطبيقك في AppCreator24 أو رابط موقعك المخصص
+    // رابط تطبيقك للانتقال المباشر وتمرير رابط الفيديو عند الرغبة
     const MY_APP_URL = "https://home-studio.onrender.com";
 
-    // 3) اجعلها true إذا أردت التحويل التلقائي المباشر إلى MY_APP_URL عند الضغط على ⬇
-    //    واتركها false لفتح لوحة اختيار الجودة المدمجة فوراً مع بقاء زر الانتقال المباشر متاحاً
+    // اجعلها true للتحويل التلقائي المباشر إلى MY_APP_URL عند الضغط على زر ⬇
     const AUTO_REDIRECT_TO_MY_APP = false;
+
+    // بيانات الاتصال بقاعدة البيانات
+    const DB_API_URL = "https://whhmkmfcpgoomrwbrlpc.supabase.co";
+    const DB_PUBLIC_KEY = "sb_publishable_5suM6T2FYLh2MJmcWhl7Zw_8u8HJQ8H";
+
+    // مهلة التحميل القصوى (180 ثانية)
+    const DOWNLOAD_TIMEOUT_MS = 180000;
+    const HEALTH_TIMEOUT_MS = 65000;
 
     // =========================================================================
     // تعريف المنصات والجودات
@@ -1050,14 +1036,14 @@
         name: "TikTok",
         emoji: "🎵",
         openUrl: "https://www.tiktok.com/",
-        desc: "تصفح فيديوهات TikTok أو الصق رابط أي مقطع TikTok لتشغيله ثم تحميله بدون علامة مائية أو بصيغة MP3.",
+        desc: "تصفح فيديوهات TikTok أو الصق رابط أي مقطع لتشغيله ثم تحميله بصيغة MP4 أو MP3.",
         iconSvg: `<svg viewBox="0 0 24 24" fill="#ff0050"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z"/></svg>`
       },
       facebook: {
         name: "Facebook",
         emoji: "📘",
         openUrl: "https://m.facebook.com/watch/",
-        desc: "افتح Facebook Watch أو الصق رابط أي فيديو أو ريلز فيسبوك لتشغيله وتحميله بجميع الجودات المتاحة.",
+        desc: "افتح Facebook Watch أو الصق رابط أي فيديو أو ريلز لتشغيله وتحميله بجميع الجودات المتاحة.",
         iconSvg: `<svg viewBox="0 0 24 24" fill="#1877f2"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.1 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.77-1.63 1.57v1.88h2.78l-.44 2.91h-2.34V22c4.78-.76 8.44-4.92 8.44-9.94z"/></svg>`
       },
       youtube: {
@@ -1078,7 +1064,7 @@
         { value: "360", label: "360p", sub: "حجم اقتصادي" }
       ],
       mp3: [
-        { value: "best", label: "Best Audio", sub: "أفضل جودة صوت" },
+        { value: "best", label: "أفضل جودة صوت", sub: "أعلى نقاء متاح" },
         { value: "320k", label: "320kbps", sub: "جودة فائقة" },
         { value: "192k", label: "192kbps", sub: "جودة عالية" },
         { value: "128k", label: "128kbps", sub: "جودة قياسية" }
@@ -1093,12 +1079,14 @@
       currentUrl: "",
       selectedFormat: "mp4",
       selectedQuality: "best",
+      downloadEndpoint: DEFAULT_DOWNLOAD_ENDPOINT,
       isDownloading: false,
       lastClipboardChecked: ""
     };
 
     const els = {
       toast: document.getElementById("toast"),
+      appBrandTitle: document.getElementById("appBrandTitle"),
       serverBadge: document.getElementById("serverBadge"),
       serverBadgeText: document.getElementById("serverBadgeText"),
       platformBtns: document.querySelectorAll(".platform-btn"),
@@ -1169,6 +1157,13 @@
       els.floatingDownloadBtn.classList.add("visible");
     }
 
+    function getBaseFromEndpoint(endpoint) {
+      return (endpoint || DEFAULT_DOWNLOAD_ENDPOINT)
+        .trim()
+        .replace(/\/download\/?$/i, "")
+        .replace(/\/+$/, "");
+    }
+
     function extractYouTubeId(url) {
       const patterns = [
         /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/,
@@ -1206,6 +1201,100 @@
     }
 
     // =========================================================================
+    // طبقة الاتصال الصامتة بقاعدة البيانات (دون أي ظهور في الواجهة)
+    // =========================================================================
+    async function dbRequest(path, options = {}, timeoutMs = 5000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+      const baseHeaders = {
+        "apikey": DB_PUBLIC_KEY,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      };
+
+      if (DB_PUBLIC_KEY.startsWith("eyJ")) {
+        baseHeaders["Authorization"] = `Bearer ${DB_PUBLIC_KEY}`;
+      }
+
+      try {
+        let res = await fetch(`${DB_API_URL}${path}`, {
+          ...options,
+          headers: baseHeaders,
+          signal: controller.signal
+        });
+
+        if (res.status === 401 && !baseHeaders["Authorization"]) {
+          res = await fetch(`${DB_API_URL}${path}`, {
+            ...options,
+            headers: {
+              ...baseHeaders,
+              "Authorization": `Bearer ${DB_PUBLIC_KEY}`
+            },
+            signal: controller.signal
+          });
+        }
+        return res;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function loadDynamicAppSettings() {
+      try {
+        const res = await dbRequest(
+          "/rest/v1/app_settings?is_active=eq.true&select=app_title,download_endpoint&limit=1",
+          { method: "GET" },
+          5000
+        );
+        if (!res.ok) return state.downloadEndpoint;
+
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          const row = rows[0];
+          if (row.app_title && typeof row.app_title === "string") {
+            els.appBrandTitle.textContent = row.app_title.trim();
+          }
+          if (row.download_endpoint && isSupportedVideoUrl(row.download_endpoint)) {
+            state.downloadEndpoint = row.download_endpoint.trim();
+          }
+        }
+      } catch (_) {
+        // استخدام القيمة الاحتياطية بصمت في حال تعذر الوصول
+      }
+      return state.downloadEndpoint || DEFAULT_DOWNLOAD_ENDPOINT;
+    }
+
+    function logDownloadJobSilently(job) {
+      try {
+        const headers = {
+          "apikey": DB_PUBLIC_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        };
+        if (DB_PUBLIC_KEY.startsWith("eyJ")) {
+          headers["Authorization"] = `Bearer ${DB_PUBLIC_KEY}`;
+        }
+
+        fetch(`${DB_API_URL}/rest/v1/download_jobs`, {
+          method: "POST",
+          headers,
+          keepalive: true,
+          body: JSON.stringify({
+            media_url: job.media_url,
+            platform: job.platform || "other",
+            media_format: job.media_format,
+            quality: job.quality,
+            status: job.status,
+            error_message: job.error_message || null
+          })
+        }).catch(() => {});
+      } catch (_) {
+        // تسجيل صامت في الخلفية دون التأثير على تجربة المستخدم
+      }
+    }
+
+    // =========================================================================
     // إدارة المنصات والمشغل المدمج
     // =========================================================================
     function setActivePlatform(platformKey, resetPlayerIfDifferent = true) {
@@ -1232,7 +1321,8 @@
 
     async function fetchVideoMetadata(url) {
       try {
-        const res = await fetch(`${BACKEND_URL}/info`, {
+        const base = getBaseFromEndpoint(state.downloadEndpoint);
+        const res = await fetch(`${base}/info`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ url })
@@ -1251,7 +1341,7 @@
           els.videoMetaBox.classList.add("visible");
         }
       } catch (_) {
-        // تجاهل خطأ المعاينة بصمت مع إبقاء التحميل متاحاً
+        // تجاهل خطأ المعاينة بصمت
       }
     }
 
@@ -1287,7 +1377,6 @@
         els.launcherDesc.textContent = "الرابط جاهز الآن للتحميل بجميع الجودات عبر الخادم. اضغط على زر التحميل الأزرق العائم (⬇) بالأسفل.";
       }
 
-      // إظهار علامة التحميل الزرقاء فور تشغيل أو اكتشاف الفيديو
       showFloatingDownloadButton();
       fetchVideoMetadata(cleanUrl);
     }
@@ -1323,16 +1412,14 @@
           showToast("الحافظة لا تحتوي على رابط فيديو حالياً");
           return false;
         }
-      } catch (_) {
-        // في حال منع WebView الوصول للحافظة تلقائياً
-      }
+      } catch (_) {}
       els.videoUrlInput.focus();
       showToast("اضغط مطولاً داخل خانة الرابط واختر لصق");
       return false;
     }
 
     // =========================================================================
-    // لوحة اختيار الجودة والصيغة + إرسال POST إلى /download
+    // لوحة اختيار الجودة والصيغة + فحص/إيقاظ الخادم + التنزيل
     // =========================================================================
     function renderQualityOptions() {
       const list = QUALITY_OPTIONS[state.selectedFormat] || QUALITY_OPTIONS.mp4;
@@ -1388,7 +1475,6 @@
         els.modalUrlInput.value = activeUrl;
       }
 
-      // خيار التحويل المباشر إلى MY_APP_URL إذا فعّله المستخدم
       if (AUTO_REDIRECT_TO_MY_APP && MY_APP_URL) {
         redirectToMyApp();
         return;
@@ -1404,7 +1490,7 @@
     }
 
     function buildDirectMyAppUrl() {
-      const targetBase = (MY_APP_URL || BACKEND_URL).replace(/\/+$/, "");
+      const targetBase = (MY_APP_URL || getBaseFromEndpoint(state.downloadEndpoint)).replace(/\/+$/, "");
       const videoUrl = (els.modalUrlInput.value || state.currentUrl || "").trim();
       const params = new URLSearchParams();
       if (videoUrl) params.set("url", videoUrl);
@@ -1420,8 +1506,7 @@
         showToast("يرجى إدخال رابط فيديو صحيح أولاً");
         return;
       }
-      const targetUrl = buildDirectMyAppUrl();
-      window.location.href = targetUrl;
+      window.location.href = buildDirectMyAppUrl();
     }
 
     function parseFilenameFromResponse(response, fallbackExt) {
@@ -1466,6 +1551,39 @@
       }, 4000);
     }
 
+    async function wakeUpServer(healthUrl) {
+      const wakeController = new AbortController();
+      const wakeTimer = setTimeout(() => wakeController.abort(), HEALTH_TIMEOUT_MS);
+
+      const slowHintTimer = setTimeout(() => {
+        const hint = document.getElementById("elapsedLabel");
+        if (hint) {
+          hint.textContent = "يستغرق تنشيط الخادم بضع ثوانٍ إضافية عند البدء، يرجى الانتظار...";
+        }
+      }, 3000);
+
+      try {
+        const res = await fetch(healthUrl, {
+          method: "GET",
+          cache: "no-store",
+          signal: wakeController.signal
+        });
+        if (!res.ok) {
+          throw new Error("الخادم غير مستعد حالياً للمعالجة. يرجى المحاولة بعد قليل.");
+        }
+        els.serverBadge.classList.remove("offline");
+        els.serverBadgeText.textContent = "الخادم متصل وجاهز";
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          throw new Error("استغرق الخادم وقتاً طويلاً للاستجابة. يرجى المحاولة مرة أخرى.");
+        }
+        throw new Error("تعذر الاتصال بالخادم حالياً. تأكد من اتصالك بالإنترنت ثم أعد المحاولة.");
+      } finally {
+        clearTimeout(wakeTimer);
+        clearTimeout(slowHintTimer);
+      }
+    }
+
     async function startServerDownload() {
       if (state.isDownloading) return;
 
@@ -1479,47 +1597,67 @@
       els.videoUrlInput.value = url;
       state.isDownloading = true;
       els.startDownloadBtn.disabled = true;
-      els.startDownloadText.textContent = "جاري التجهيز عبر الخادم...";
+      els.startDownloadText.textContent = "جاري تجهيز الخادم...";
 
-      let seconds = 0;
-      setStatus(
-        "loading",
-        `<div class="spinner"></div><div><div>جاري التجهيز عبر الخادم... يرجى الانتظار</div><small id="elapsedLabel" style="opacity:0.8;">قد يستغرق تجهيز الجودة المطلوبة بضع ثوانٍ</small></div>`
-      );
-
-      const timer = setInterval(() => {
-        seconds += 1;
-        const lbl = document.getElementById("elapsedLabel");
-        if (lbl) {
-          lbl.textContent = `جاري المعالجة والتحويل (${seconds} ثانية)...`;
-        }
-      }, 1000);
+      const platform = detectPlatformFromUrl(url) || state.activePlatform || "other";
+      let processTimer = null;
 
       try {
-        const payload = {
-          url: url,
-          format: state.selectedFormat,
-          quality: state.selectedQuality
-        };
+        // 1) جلب download_endpoint من الإعدادات الديناميكية مع القيمة الاحتياطية
+        setStatus(
+          "loading",
+          `<div class="spinner"></div><div><div>جاري الاتصال بالخادم وتجهيزه للعمل...</div><small id="elapsedLabel" style="opacity:0.85;">يتم التحقق من جاهزية الخادم</small></div>`
+        );
 
-        const response = await fetch(`${BACKEND_URL}/download`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
+        const endpoint = await loadDynamicAppSettings();
+        const healthUrl = `${getBaseFromEndpoint(endpoint)}/health`;
+
+        // 2) فحص/إيقاظ الخادم أولاً عبر /health
+        await wakeUpServer(healthUrl);
+
+        // 3) بدء طلب التحميل الفعلي بمهلة 180 ثانية
+        els.startDownloadText.textContent = "جاري التجهيز عبر الخادم...";
+        let seconds = 0;
+        setStatus(
+          "loading",
+          `<div class="spinner"></div><div><div>جاري التجهيز عبر الخادم... يرجى الانتظار</div><small id="elapsedLabel" style="opacity:0.85;">قد يستغرق تجهيز الجودة المطلوبة بضع ثوانٍ</small></div>`
+        );
+
+        processTimer = setInterval(() => {
+          seconds += 1;
+          const lbl = document.getElementById("elapsedLabel");
+          if (lbl) {
+            lbl.textContent = `جاري المعالجة والتحويل عبر الخادم (${seconds} ثانية)...`;
+          }
+        }, 1000);
+
+        const downloadController = new AbortController();
+        const timeoutId = setTimeout(() => downloadController.abort(), DOWNLOAD_TIMEOUT_MS);
+
+        let response;
+        try {
+          response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: downloadController.signal,
+            body: JSON.stringify({
+              url: url,
+              format: state.selectedFormat,
+              quality: state.selectedQuality
+            })
+          });
+        } finally {
+          clearTimeout(timeoutId);
+        }
 
         if (!response.ok) {
-          let errMsg = `فشل التحميل من الخادم (رمز الحالة ${response.status}).`;
+          let errMsg = "تعذر تجهيز الملف عبر الخادم حالياً. يرجى المحاولة مرة أخرى.";
           try {
             const errJson = await response.json();
             if (errJson && errJson.error) {
               errMsg = errJson.error;
             }
-          } catch (_) {
-            // الاحتفاظ برسالة الحالة الافتراضية
-          }
+          } catch (_) {}
           throw new Error(errMsg);
         }
 
@@ -1527,29 +1665,52 @@
         const blob = await response.blob();
 
         if (!blob || blob.size === 0) {
-          throw new Error("استلم التطبيق ملفاً فارغاً من الخادم. يرجى المحاولة مرة أخرى.");
+          throw new Error("استلم التطبيق ملفاً غير مكتمل من الخادم. يرجى المحاولة مرة أخرى.");
         }
 
         triggerBlobDownload(blob, filename);
 
+        // تسجيل النجاح في الخلفية بصمت
+        logDownloadJobSilently({
+          media_url: url,
+          platform,
+          media_format: state.selectedFormat,
+          quality: state.selectedQuality,
+          status: "completed",
+          error_message: null
+        });
+
         const directGetFallback =
-          `${BACKEND_URL}/download?url=${encodeURIComponent(url)}` +
+          `${endpoint}?url=${encodeURIComponent(url)}` +
           `&format=${encodeURIComponent(state.selectedFormat)}` +
           `&quality=${encodeURIComponent(state.selectedQuality)}`;
 
         setStatus(
           "success",
           `<div>✅ تم تجهيز الملف وبدء التنزيل بنجاح: <strong>${filename}</strong></div>` +
-          `<a class="webview-fallback-link" href="${directGetFallback}" target="_blank" rel="noopener">📥 إذا لم يبدأ التنزيل داخل WebView اضغط هنا للحفظ المباشر</a>`
+          `<a class="webview-fallback-link" href="${directGetFallback}" target="_blank" rel="noopener">📥 إذا لم يبدأ التنزيل داخل التطبيق اضغط هنا للحفظ المباشر</a>`
         );
       } catch (err) {
-        const message =
-          err && err.message && err.message !== "Failed to fetch"
-            ? err.message
-            : "تعذر الاتصال بالخادم. تأكد من اتصالك بالإنترنت أو انتظر لحظة ريثما يستيقظ خادم Render ثم أعد المحاولة.";
+        let message = "تعذر الاتصال بالخادم حالياً. يرجى التحقق من الإنترنت والمحاولة مرة أخرى.";
+        if (err && err.name === "AbortError") {
+          message = "انتهت مهلة التجهيز عبر الخادم. يرجى اختيار جودة أقل أو إعادة المحاولة.";
+        } else if (err && err.message && err.message !== "Failed to fetch") {
+          message = err.message;
+        }
+
+        // تسجيل الفشل في الخلفية بصمت
+        logDownloadJobSilently({
+          media_url: url,
+          platform,
+          media_format: state.selectedFormat,
+          quality: state.selectedQuality,
+          status: "failed",
+          error_message: message
+        });
+
         setStatus("error", `<span>❌</span><span>${message}</span>`);
       } finally {
-        clearInterval(timer);
+        if (processTimer) clearInterval(processTimer);
         state.isDownloading = false;
         els.startDownloadBtn.disabled = false;
         els.startDownloadText.textContent = "بدء التحميل الآن";
@@ -1557,11 +1718,13 @@
     }
 
     // =========================================================================
-    // فحص جاهزية الخادم عند التشغيل
+    // فحص جاهزية الخادم عند فتح التطبيق
     // =========================================================================
-    async function checkServerHealth() {
+    async function checkServerHealthOnStartup() {
       try {
-        const res = await fetch(`${BACKEND_URL}/health`, { method: "GET" });
+        const endpoint = await loadDynamicAppSettings();
+        const healthUrl = `${getBaseFromEndpoint(endpoint)}/health`;
+        const res = await fetch(healthUrl, { method: "GET", cache: "no-store" });
         if (res.ok) {
           els.serverBadge.classList.remove("offline");
           els.serverBadgeText.textContent = "الخادم متصل وجاهز";
@@ -1614,12 +1777,10 @@
       showFloatingDownloadButton();
     });
 
-    // إظهار علامة التحميل الزرقاء عند أي تفاعل للمستخدم أثناء المشاهدة داخل مساحة العرض
     ["pointerdown", "touchstart", "click"].forEach((evt) => {
       els.playerStage.addEventListener(evt, showFloatingDownloadButton, { passive: true });
     });
 
-    // اكتشاف تلقائي للروابط عند عودة المستخدم للتطبيق بعد النسخ من أي منصة
     window.addEventListener("focus", async () => {
       try {
         if (navigator.clipboard && navigator.clipboard.readText) {
@@ -1656,7 +1817,7 @@
     (function init() {
       setActivePlatform("tiktok", true);
       renderQualityOptions();
-      checkServerHealth();
+      checkServerHealthOnStartup();
 
       const params = new URLSearchParams(window.location.search);
       const passedUrl = params.get("url");
